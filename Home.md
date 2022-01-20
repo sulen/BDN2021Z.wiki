@@ -1,6 +1,6 @@
 # Projekt Bazy Danych
 
-### Technologie:
+### Wykorzystane technologie:
 C#, .NET, Entity Framework
 
 ### Serwer bazy danych:
