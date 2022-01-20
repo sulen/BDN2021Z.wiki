@@ -1,0 +1,3 @@
+# Porównanie wydajności
+
+TODO
