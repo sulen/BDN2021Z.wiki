@@ -1,18 +1,41 @@
 # Porównanie wydajności
-
-|                     Method |      Mean |     Error |    StdDev |    Median |
-|--------------------------- |----------:|----------:|----------:|----------:|
-|       GetOrdersSingleQuery |  3.499 ms | 0.5747 ms | 1.5734 ms |  2.788 ms |
-|        GetOrdersSplitQuery |  1.480 ms | 0.0673 ms | 0.1908 ms |  1.436 ms |
-|    GetAllOrdersSingleQuery | 21.409 ms | 0.4988 ms | 1.4150 ms | 21.047 ms |
-|     GetAllOrdersSplitQuery | 34.286 ms | 0.6821 ms | 1.6859 ms | 33.774 ms |
-|           GetProductsQuery |  1.704 ms | 0.1291 ms | 0.3662 ms |  1.559 ms |
-|     GetQuarterProductSales |  5.488 ms | 0.1558 ms | 0.4342 ms |  5.394 ms |
-| GetQuarterProductSalesLinq |  6.310 ms | 0.1847 ms | 0.5300 ms |  6.192 ms |
-|         GetCustomersSingle |  5.885 ms | 0.1557 ms | 0.4518 ms |  5.779 ms |
-|          GetCustomersSplit |  5.361 ms | 0.2587 ms | 0.7254 ms |  5.076 ms |
+|                     Method |      Mean |     Error |     StdDev |    Median |
+|--------------------------- |----------:|----------:|-----------:|----------:|
+|       GetOrdersSingleQuery | 23.469 ms | 4.0620 ms | 11.9770 ms | 27.233 ms |
+|        GetOrdersSplitQuery |  1.444 ms | 0.1123 ms |  0.2938 ms |  1.332 ms |
+|    GetAllOrdersSingleQuery | 22.143 ms | 0.4427 ms |  1.2045 ms | 21.959 ms |
+|     GetAllOrdersSplitQuery | 37.564 ms | 0.7433 ms |  1.8510 ms | 37.521 ms |
+|    GetCustomersSingleQuery |  6.246 ms | 0.2391 ms |  0.7011 ms |  6.220 ms |
+|     GetCustomersSplitQuery |  6.462 ms | 0.5217 ms |  1.5135 ms |  6.139 ms |
+|           GetProductsQuery |  1.927 ms | 0.2701 ms |  0.7485 ms |  1.596 ms |
+|     GetQuarterProductSales |  5.796 ms | 0.1806 ms |  0.5180 ms |  5.750 ms |
+| GetQuarterProductSalesLinq |  6.647 ms | 0.2031 ms |  0.5892 ms |  6.623 ms |
 
 Pomiary wykonane z wykorzystaniem biblioteki BenchmarkDotNet
 
 ### Omówienie wyników
 
+|       GetOrdersSingleQuery | 23.469 ms | 4.0620 ms | 11.9770 ms | 27.233 ms |
+
+|        GetOrdersSplitQuery |  1.444 ms | 0.1123 ms |  0.2938 ms |  1.332 ms |
+
+
+Pobranie zamówień dla danego klienta - pobieramy dużo danych z dwóch tabel - products i orders, widać wielką różnice w wydajności single vs split query
+
+|    GetAllOrdersSingleQuery | 22.143 ms | 0.4427 ms |  1.2045 ms | 21.959 ms |   
+                                                                                                                                  |     GetAllOrdersSplitQuery | 37.564 ms | 0.7433 ms |  1.8510 ms | 37.521 ms |
+
+
+Pobranie wszystkich zamówień bez klientów - pobieramy wszystkie dane z orders i products bez zawężenia wyników - split query wykonuje się dłużej
+
+|    GetCustomersSingleQuery |  6.246 ms | 0.2391 ms |  0.7011 ms |  6.220 ms |  
+                                                                                                                                   |     GetCustomersSplitQuery |  6.462 ms | 0.5217 ms |  1.5135 ms |  6.139 ms |
+
+
+Pobranie wszystkich klientów - bardzo niewielka różnica pomiędzy query
+
+|     GetQuarterProductSales |  5.796 ms | 0.1806 ms |  0.5180 ms |  5.750 ms |   
+                                                                                                                                  | GetQuarterProductSalesLinq |  6.647 ms | 0.2031 ms |  0.5892 ms |  6.623 ms | 
+
+
+Wykonanie funkcji na bazie kontra to samo zapytanie napisane w LINQ. Widać niewielką różnice na korzyść funkcji. W naszym przypadku query nie jest bardzo skomplikowane, ale przy dużo bardziej złożonych zapytaniach można skorzystać nie tylko z szybszego wykonania funkcji lub procedury na bazie (np. dzięki cache), ale także na ręcznych optymalizacjach które automatycznie wygenerowany kod sql z entity framework nie będzie zawierał.
