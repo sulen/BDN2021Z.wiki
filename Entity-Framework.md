@@ -1,9 +1,9 @@
 # Entity Framework
 
 Jako narzędzie do mapowania obiektowo-relacyjnego został użyty Entity Framework.
-Zapewnia on możliwość pracy na obiektach, które reprezentują encje w bazie danych, przy okazji dając transakcyjność i kontrole zasobów.
+Zapewnia on możliwość pracy na obiektach, które reprezentują encje w bazie danych.
 
-Przy bazie Northwind mamy podejście Database first, gdzie encje budowane są na podstawie istniejącej bazy. W naszym przypadku, używając bazy PostgreSQL, potrzebna była dodatkowa konfiguracja, aby poprawnie poprowadzić nawigacje. 
+Przy bazie Northwind mamy podejście Database first, gdzie encje budowane są na podstawie istniejącej bazy. W naszym przypadku, używając bazy PostgreSQL, potrzebna była dodatkowa konfiguracja w kodzie, aby poprawnie poprowadzić nawigacje. 
 
 Do pokazania różnych możliwości wykorzystania i optymalizacji Entity frameworka zostały stworzone następujące akcje
 * orders/copy - operacja kopiowania, wykorzystuje metodę AsNoTracking() która powoduje nie śledzenia encji w kontekście i łatwe stworzenie jej kopii
