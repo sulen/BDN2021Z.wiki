@@ -33,15 +33,30 @@ Przykładowe body które przyjmuje endpoint:
 }
 ```
 
-Wygenerowana transakcja SQL:
-```
-INSERT INTO orders (order_id, customer_id, employee_id, freight, order_date, required_date, ship_address, ship_city, ship_country, ship_name, ship_postal_code, ship_region, ship_via, shipped_date)                                            
-VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13);                                
-                 
-INSERT INTO order_details (order_id, discount, product_id, quantity, unit_price)                                        
-VALUES (@p14, @p15, @p16, @p17, @p18);
-```
+W entity framework możemy zapewnić transakcyjność na dwa sposoby:
+* wykonać metode SaveChanges() która wysyła wszystkie wykonane w danym zakresie(scope) zmiany
+* jawnie stworzyć i wykonać transakcje
 
+W poniższym przykładzie widać obydwie te metody
+
+```
+            using var transaction = _dbContext.Database.BeginTransaction();
+
+            var id = await _dbContext.Orders.Select(x => x.OrderId).MaxAsync();
+            var order = _mapper.Map<Order>(orderDto);
+            order.OrderId = (short)(id + 1);
+            foreach (var product in orderDto.Products)
+            {
+                order.OrderDetails.Add(new OrderDetail
+                {
+                    ProductId = product.ProductId,
+                    Quantity = product.Quantity,
+                });
+            }
+            await _dbContext.Orders.AddAsync(order);
+            await _dbContext.SaveChangesAsync();
+            transaction.Commit();
+```
 
 ### Wyświetlanie zamówień klienta
 
