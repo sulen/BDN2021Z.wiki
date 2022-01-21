@@ -1,7 +1,7 @@
 # Projekt Bazy Danych
 
 ### Wykorzystane technologie:
-C#, .NET, Entity Framework
+C#, .NET 5.0, Entity Framework
 
 ### Serwer bazy danych:
 PostgreSQL
