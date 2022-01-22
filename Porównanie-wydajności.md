@@ -39,3 +39,32 @@ Pobranie wszystkich klientów - bardzo niewielka różnica pomiędzy query
 
 
 Wykonanie funkcji na bazie kontra to samo zapytanie napisane w LINQ. Widać niewielką różnice na korzyść funkcji. W naszym przypadku query nie jest bardzo skomplikowane, ale przy dużo bardziej złożonych zapytaniach można skorzystać nie tylko z szybszego wykonania funkcji lub procedury na bazie (np. dzięki cache), ale także na ręcznych optymalizacjach które automatycznie wygenerowany kod sql z entity framework nie będzie zawierał.
+
+Query wygenerowane przez linq
+```
+      SELECT c.category_name, p.product_name, round(COALESCE(SUM((o.unit_price * CAST(o.quantity AS real)) * (1 - o.discount)), 0)::numeric, 1), (date_part('month', o0.shipped_date)::INT + 2) / 3
+      FROM categories AS c
+      INNER JOIN products AS p ON c.category_id = p.category_id
+      INNER JOIN order_details AS o ON p.product_id = o.product_id
+      INNER JOIN orders AS o0 ON o.order_id = o0.order_id
+      WHERE (o0.shipped_date >= TIMESTAMP '1997-01-01 00:00:00') AND (o0.shipped_date <= TIMESTAMP '1997-12-31 00:00:00')
+      GROUP BY c.category_name, p.product_name, (date_part('month', o0.shipped_date)::INT + 2) / 3
+      ORDER BY c.category_name
+```
+
+Funkcja
+```
+    SELECT a.category_name,
+                b.product_name,
+                ROUND(SUM(c.unit_price * c.Quantity * (1 - c.Discount))::NUMERIC, 2) AS product_sales,
+                concat('Qtr ', EXTRACT(quarter FROM d.shipped_date)) AS shipped_quarter
+FROM categories a
+         INNER JOIN products b ON a.category_id = b.category_id
+         INNER JOIN order_details c ON b.product_id = c.product_id
+         INNER JOIN orders d ON d.order_id = c.order_id
+WHERE d.shipped_date BETWEEN date('1997-01-01') AND date('1997-12-31')
+GROUP BY a.category_name,
+         b.product_name,
+         concat('Qtr ', EXTRACT(quarter FROM d.shipped_date))
+ORDER BY a.category_name,
+```
