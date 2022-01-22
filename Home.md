@@ -8,5 +8,7 @@ PostgreSQL
 
 ### Autorzy:
 Kamil Nowakowski
+
 Stanisław Czech
+
 Karol Rosół
